@@ -1,16 +1,42 @@
-# React + Vite
+# GRADIENT · UABC exam simulator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite frontend with Supabase (Postgres, Auth) as the backend.
 
-Currently, two official plugins are available:
+- `landing.html`: the public landing page, with the login and sign-up modals (`src/landing/auth.js`).
+- `index.html` + `src/`: the React app (`/portal`, `/dashboard`). Logged-out visitors are sent to the landing login.
+- `supabase/migrations/`: the database schema, one SQL file per change. This folder is the source of truth: never change tables by hand in the Supabase dashboard.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Local development
 
-## React Compiler
+Requires Node 20+ and Docker Desktop (running).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+npm install
+npx supabase start        # local Postgres, Auth and Studio in Docker (first run downloads images)
+npx supabase status       # shows the local URL and keys
+```
 
-## Expanding the ESLint configuration
+Create `.env.local` (git-ignored; it overrides `.env` while developing):
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```sh
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_ANON_KEY=<PUBLISHABLE_KEY from `npx supabase status`>
+```
+
+```sh
+npm run dev               # http://localhost:5173
+```
+
+Local tools:
+
+- Supabase Studio (browse tables, users): http://127.0.0.1:54323
+- Mailpit (emails Auth would send): http://127.0.0.1:54324
+
+## Changing the database
+
+```sh
+npx supabase migration new <name>   # creates supabase/migrations/<timestamp>_<name>.sql
+npx supabase db reset               # rebuilds the local database from all migrations
+```
+
+Pushing migrations to the cloud project (`npx supabase link`, then `npx supabase db push`) needs a one-time `npx supabase login`.
