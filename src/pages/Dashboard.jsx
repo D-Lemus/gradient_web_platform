@@ -1,34 +1,21 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase.js'
+import RequireAuth from '../components/RequireAuth.jsx'
+import { signOut, useProfile } from '../lib/profile.js'
 
-function Dashboard() {
-  const [session, setSession] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setLoading(false)
-    })
-  }, [])
-
-  if (loading) return <p style={{ color: 'white' }}>Cargando...</p>
-
-  if (!session) return (
-    <div style={{ color: 'white', textAlign: 'center', marginTop: '4rem' }}>
-      <p>No hay sesión activa.</p>
-      <a href="/landing.html" style={{ color: '#6e7cfb' }}>
-        Ir al landing →
-      </a>
-    </div>
-  )
+function DashboardContent({ session }) {
+  const profile = useProfile(session.user.id)
 
   return (
-    <div style={{ color: 'white', textAlign: 'center', marginTop: '4rem' }}>
-      <h1>Dashboard</h1>
-      <p>Bienvenido, {session.user.email}</p>
-    </div>
+    <main className="page">
+      <h1>Hola, {profile?.nombre ?? '…'}</h1>
+      <p className="page-muted">{session.user.email}</p>
+      <p>Aquí verás tus módulos, quizzes y métricas.</p>
+      <button type="button" className="page-button" onClick={signOut}>Cerrar sesión</button>
+    </main>
   )
+}
+
+function Dashboard() {
+  return <RequireAuth>{(session) => <DashboardContent session={session} />}</RequireAuth>
 }
 
 export default Dashboard

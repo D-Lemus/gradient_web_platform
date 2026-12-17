@@ -1122,6 +1122,14 @@ button { font: inherit; cursor: none; border: 0; background: none; color: inheri
   color: var(--c-yellow);
   font-weight: 600;
 }
+.modal-msg {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 13px;
+  color: var(--c-ink-2);
+}
+.modal-msg[data-kind="error"] { color: #ff8a8a; }
+.modal-form button[disabled] { opacity: 0.6; pointer-events: none; }
 
 /* =================================================
    SCROLL REVEAL
